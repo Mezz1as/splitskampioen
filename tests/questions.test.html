@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <title>Tests – vraaggenerator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 1rem; }
+    .pass { color: #15803d; } .fail { color: #b91c1c; font-weight: bold; }
+  </style>
+  <script src="../js/services/questions.js"></script>
+</head>
+<body>
+  <h1>Vraaggenerator tests</h1>
+  <p id="summary"></p>
+  <ul id="out"></ul>
+  <script>
+    const out = document.getElementById('out');
+    let failed = 0;
+    let passed = 0;
+    function test(name, fn) {
+      const li = document.createElement('li');
+      try { fn(); li.className = 'pass'; li.textContent = '✔ ' + name; passed++; }
+      catch (e) { li.className = 'fail'; li.textContent = '✘ ' + name + ' — ' + e.message; failed++; }
+      out.appendChild(li);
+    }
+    function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+    DK.STAGES.forEach((stage) => {
+      test(`Stap ${stage.id}: 2000 splitsingen kloppen en blijven binnen de grenzen`, () => {
+        for (let i = 0; i < 2000; i++) {
+          const q = DK.makeQuestion(stage.id);
+          assert(q.a + q.b === q.whole, 'delen tellen niet op: ' + q.key);
+          assert(q.whole >= stage.minWhole && q.whole <= stage.maxWhole, 'getal buiten bereik: ' + q.key);
+          assert(q.a >= 0 && q.b >= 0, 'negatief deel: ' + q.key);
+          if (!stage.zero) assert(q.a > 0 && q.b > 0, 'deel 0 niet toegelaten: ' + q.key);
+          if (stage.maxPart) assert(q.a <= stage.maxPart && q.b <= stage.maxPart, 'deel te groot: ' + q.key);
+          if (!stage.askWhole) assert(q.missing !== 'whole', 'geheel gevraagd in stap ' + stage.id);
+          assert(q.answer === (q.missing === 'whole' ? q.whole : q[q.missing]), 'verkeerd antwoord: ' + q.key);
+        }
+      });
+      test(`Stap ${stage.id}: ronde heeft ${DK.ROUND_SIZE} vragen zonder dubbels`, () => {
+        for (let r = 0; r < 200; r++) {
+          const round = DK.generateRound(stage.id);
+          assert(round.length === DK.ROUND_SIZE, 'verkeerde lengte');
+          assert(new Set(round.map((q) => q.key)).size === round.length, 'dubbele vraag in ronde');
+        }
+      });
+      test(`Stap ${stage.id}: voorbeeld past in het tienraam`, () => {
+        const q = DK.makeQuestion(stage.id, Math.random, DK.DEMOS[stage.id]);
+        assert(q.a + q.b === q.whole && q.whole <= DK.frameSize(stage.id), 'voorbeeld ongeldig');
+      });
+    });
+
+    test('Feedback herkent typische fouten', () => {
+      const q = DK.makeQuestion(2, Math.random, { whole: 7, a: 3, missing: 'b' });
+      assert(/hele getal/.test(DK.diagnose(q, 7)), 'geheel als antwoord niet herkend');
+      assert(/al staat/.test(DK.diagnose(q, 3)), 'gegeven deel als antwoord niet herkend');
+      assert(/groter/.test(DK.diagnose(q, 9)), 'te groot deel niet herkend');
+      assert(/3 en 2 is 5/.test(DK.diagnose(q, 2)), 'uitleg ontbreekt');
+      const w = DK.makeQuestion(4, Math.random, { whole: 6, a: 2, missing: 'whole' });
+      assert(/maar één deel/.test(DK.diagnose(w, 4)), 'deel i.p.v. geheel niet herkend');
+    });
+
+    document.getElementById('summary').innerHTML = failed
+      ? `<span class="fail">${failed} mislukt</span>, ${passed} geslaagd`
+      : `<span class="pass">Alle ${passed} tests geslaagd</span>`;
+    document.title = (failed ? 'FAIL' : 'PASS') + ' – vraaggenerator';
+  </script>
+</body>
+</html>

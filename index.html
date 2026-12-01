@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Splitskampioen – oefen splitsen</title>
+  <meta name="description" content="Leer getallen splitsen, stap voor stap.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Splitsen">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Classic (non-module) scripts so the app also works when index.html is opened directly from disk. -->
+  <script defer src="js/core/base.js"></script>
+  <script defer src="js/services/questions.js"></script>
+  <script defer src="js/services/badges.js"></script>
+  <script defer src="js/services/storage.js"></script>
+  <script defer src="js/services/themes.js"></script>
+  <script defer src="js/services/sound.js"></script>
+  <script defer src="js/components/dk-feedback.js"></script>
+  <script defer src="js/components/dk-confetti.js"></script>
+  <script defer src="js/components/dk-number-pad.js"></script>
+  <script defer src="js/components/dk-track.js"></script>
+  <script defer src="js/components/dk-bond.js"></script>
+  <script defer src="js/components/dk-dot-frame.js"></script>
+  <script defer src="js/components/dk-exercise.js"></script>
+  <script defer src="js/components/dk-start-screen.js"></script>
+  <script defer src="js/components/dk-path.js"></script>
+  <script defer src="js/components/dk-result-screen.js"></script>
+  <script defer src="js/components/dk-trophies.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <dk-app></dk-app>
+  <noscript>Zet JavaScript aan om Splitskampioen te gebruiken.</noscript>
+  <script>
+    // Offline support; service workers only run over http(s), not when opened from disk.
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
